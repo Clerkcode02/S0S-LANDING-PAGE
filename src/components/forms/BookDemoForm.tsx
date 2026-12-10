@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 
 type FieldName =
@@ -36,10 +36,13 @@ function validate(form: HTMLFormElement): Errors {
 }
 
 async function submitDemoRequest(data: FormData) {
-  // Replace this simulated request with a fetch to an API route or CRM/email
-  // service. Keeping the transport here leaves validation and UI unchanged.
-  void data;
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  const response = await fetch("/api/book-demo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.fromEntries(data)),
+  });
+
+  if (!response.ok) throw new Error("Demo request failed");
 }
 
 function ErrorMessage({ name, errors }: { name: FieldName; errors: Errors }) {
@@ -51,12 +54,16 @@ function ErrorMessage({ name, errors }: { name: FieldName; errors: Errors }) {
 }
 
 export function BookDemoForm() {
+  const submitting = useRef(false);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
     const form = event.currentTarget;
+    setSubmitError(null);
     const nextErrors = validate(form);
     setErrors(nextErrors);
 
@@ -66,9 +73,17 @@ export function BookDemoForm() {
       return;
     }
 
+    submitting.current = true;
     setStatus("submitting");
-    await submitDemoRequest(new FormData(form));
-    setStatus("success");
+    try {
+      await submitDemoRequest(new FormData(form));
+      setStatus("success");
+    } catch {
+      setStatus("idle");
+      setSubmitError("We couldn’t send your request. Please try again or email admin@hyperion.com.");
+    } finally {
+      submitting.current = false;
+    }
   }
 
   if (status === "success") {
@@ -141,6 +156,10 @@ export function BookDemoForm() {
         Message / Notes <span className="font-normal text-muted-light">(optional)</span>
         <textarea name="message" rows={4} placeholder="Tell us what you’d like to explore in the demo." className={`${fieldClass} resize-y py-3`} />
       </label>
+
+      {submitError && (
+        <p className="text-sm font-medium text-accent" role="alert">{submitError}</p>
+      )}
 
       <button
         type="submit"

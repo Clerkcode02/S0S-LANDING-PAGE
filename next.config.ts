@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
     // scripts/optimize-screenshots.mjs, and AVIF is materially smaller for flat UI
     // imagery like app screenshots. Browsers that don't accept it fall back to webp.
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
+  },
+  async headers() {
+    return ["/images/:path*.webp", "/brand/:path*.webp"].map((source) => ({
+      source,
+      headers: [{
+        key: "Cache-Control",
+        value: "public, max-age=86400, stale-while-revalidate=604800",
+      }],
+    }));
   },
   // NOTE: experimental.optimizePackageImports: ["lucide-react"] was tried for the
   // initial-JS budget and REMOVED — measured 187KB gzip both with and without it.

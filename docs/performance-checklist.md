@@ -168,3 +168,53 @@ honestly rather than hidden; revisit if the budget is a hard requirement.
 
 Append one row per audit run. Never overwrite a prior row; never record a score that
 wasn't actually measured in this environment.
+
+### 2026-12-10 — image delivery and client boundary optimization
+
+Audited a production build based on `d5fcb36` with the current working changes.
+No pre-change baseline for this working tree was captured; earlier rows describe
+older versions and are not a direct comparison.
+
+- Generated WebP delivery files: **22,117,545 → 2,403,652 bytes (89.1% smaller)**
+  across `public/images` and `public/brand`; originals retained. This is an asset
+  size comparison, not a claim about total page transfer. The workflow artwork
+  was also visually compared at display size.
+- Response workflow and enlarged images now use the Next Image optimizer rather
+  than `unoptimized`. The sticky backdrop also uses Next Image. Responsive `sizes`
+  remain in place; About artwork is lazy instead of high priority.
+- Both image dialogs are separate on-demand client chunks. The SDG section shell
+  renders on the server, with interactivity confined to its cards. Existing GSAP
+  dynamic imports and named lucide imports remain; no dependencies added.
+- Image variants cache for at least one day. Direct WebP assets use one-day caching
+  with seven-day stale-while-revalidate; response headers verified in production.
+  Marketing routes are still statically prerendered. No caching of demo POSTs.
+- A synchronous ref prevents repeated form events from issuing duplicate POSTs.
+  Browser test confirmed one request for two immediate submissions, using a mocked
+  successful response so no email was sent.
+- TypeScript, ESLint, production build, and all four existing API tests pass.
+  Build reported an advisory affecting the installed Next.js version; dependency
+  upgrades were left outside this optimization pass.
+- Browser checks: 320/375/768/1024/1440px without horizontal overflow; SDG and
+  workflow dialogs open/close with Escape; materials theater/playlist switching;
+  no page runtime errors in those checks. Compression does not alter CSS layout.
+- Initial script tags total **209,386 bytes gzip** (11 unique scripts). This remains
+  above the 130 KB budget; no pre-change bundle measurement was captured.
+
+Final median of three mobile Lighthouse runs (`reports/lh-mobile-run{1,2,3}.json`):
+
+| Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- | --- | --- |
+| 81 | 96 | 100 | 100 | 5.11 s | 0.000 | 28 ms |
+
+Mobile performance and LCP remain outside the project targets. Lighthouse identifies
+its LCP as the hero background; it is now WebP and has an early preload hint.
+The existing intro/motion behavior and all layout dimensions were preserved.
+The existing hero CTA contrast finding accounts for the accessibility deduction.
+
+Desktop Lighthouse sanity run: Performance 99, Accessibility 96,
+Best practices 100, SEO 100; LCP 0.96 s,
+CLS 0.000, TBT 0 ms (`reports/lh-desktop.json`).
+
+Follow-up cleanup (2026-12-10): removed the 23 replaced PNG/JPEG originals
+from `public/` and the unused generated `one-coordinated.webp` variant, freeing
+22,328,169 bytes. Verified no application source references the deleted assets.

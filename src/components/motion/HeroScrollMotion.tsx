@@ -21,7 +21,6 @@ export function HeroScrollMotion({ children }: { children: ReactNode }) {
       if (cancelled) return;
       const ctx = gsap.context(() => {
         const copy = root.querySelector("[data-hero-copy]");
-        const visual = root.querySelector("[data-hero-visual]");
         const glow = section.querySelector("[data-hero-glow]");
         const timeline = gsap.timeline({
           scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: 0.8 },
@@ -29,7 +28,6 @@ export function HeroScrollMotion({ children }: { children: ReactNode }) {
 
         timeline
           .to(copy, { y: -100, opacity: 0.25, ease: "none" }, 0)
-          .to(visual, { y: 150, x: 70, scale: 0.82, rotateZ: 4, rotateY: -9, opacity: 0.55, ease: "none" }, 0)
           .to(glow, { scale: 1.45, opacity: 0.05, ease: "none" }, 0);
       }, root);
       cleanup = () => ctx.revert();

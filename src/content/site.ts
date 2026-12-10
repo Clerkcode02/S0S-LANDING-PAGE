@@ -21,19 +21,20 @@ export const site = {
     { label: "Features", href: "/#features" },
     { label: "How It Works", href: "/#how-it-works" },
     { label: "How to Register", href: "/#register" },
+    { label: "Materials", href: "/materials" },
     { label: "FAQs", href: "/#faq" },
   ] satisfies NavItem[],
 
   bookDemoCta: { label: "Book Demo", href: "/book-demo" } satisfies NavItem,
 
-  // Unconfirmed — footer must render these honestly as unavailable, never a dead link.
+  // Contact details remain unconfirmed; legal pages use local routes.
   contact: {
     email: null as string | null,
     status: "draft" as DraftStatus,
   },
   legal: {
-    privacyUrl: null as string | null,
-    termsUrl: null as string | null,
+    privacyUrl: "/privacy-policy",
+    termsUrl: "/terms-of-service",
   },
 
   // Coverage/availability is unconfirmed. Keep this as the single source of the

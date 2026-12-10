@@ -57,7 +57,7 @@ export const responseSystem = {
       description:
         "The SOS: COMMUNITY APP captures the incident type, description, location, contact details, and any available supporting photos or videos.",
       details: ["Incident details", "Location information", "Available evidence"],
-      image: "/images/response-system/step-01-citizen-report.png",
+      image: "/images/response-system/step-01-citizen-report.webp",
       alt: "Citizen using a smartphone to submit an incident report with a map location.",
     },
     {
@@ -68,7 +68,7 @@ export const responseSystem = {
       description:
         "A new report is highlighted for the operator and remains active until it is opened and acknowledged.",
       details: ["New incident notification", "Persistent alert", "Operator acknowledgement"],
-      image: "/images/response-system/step-02-operator-alert.png",
+      image: "/images/response-system/step-02-operator-alert.webp",
       alt: "Operations dashboard highlighting a newly received incident alert.",
     },
     {
@@ -79,7 +79,7 @@ export const responseSystem = {
       description:
         "The operator checks the submitted details, location, and evidence, then contacts the reporter or reviews available camera footage when more context is needed.",
       details: ["Report review", "Evidence check", "Additional context"],
-      image: "/images/response-system/step-03-report-verification.png",
+      image: "/images/response-system/step-03-report-verification.webp",
       alt: "Operator reviewing incident details, a map, and available supporting evidence.",
     },
     {
@@ -90,7 +90,7 @@ export const responseSystem = {
       description:
         "After review, the operator assigns an appropriate responder or agency based on the incident, location, urgency, and available units.",
       details: ["Incident assessment", "Available units", "Responder handoff"],
-      image: "/images/response-system/step-04-responder-assignment.png",
+      image: "/images/response-system/step-04-responder-assignment.webp",
       alt: "Dispatch dashboard assigning a reviewed incident to an available responder.",
     },
     {
@@ -101,7 +101,7 @@ export const responseSystem = {
       description:
         "The assigned responder reviews the incident and location, acknowledges the assignment, and uses available route guidance to proceed.",
       details: ["Assignment received", "Incident location", "Route guidance"],
-      image: "/images/response-system/step-05-responder-navigation.png",
+      image: "/images/response-system/step-05-responder-navigation.webp",
       alt: "Responder reviewing an assignment and route to the reported location.",
     },
     {
@@ -112,7 +112,7 @@ export const responseSystem = {
       description:
         "The operations center monitors the active incident, available responder locations, and connected camera feeds, coordinating additional units when needed.",
       details: ["Active incident map", "Responder updates", "Additional coordination"],
-      image: "/images/response-system/step-06-realtime-monitoring.png",
+      image: "/images/response-system/step-06-realtime-monitoring.webp",
       alt: "Command dashboard with an incident map, responder markers, and monitoring panels.",
     },
     {
@@ -123,7 +123,7 @@ export const responseSystem = {
       description:
         "Authorized operators or responders move the incident through three clear states, with each change recording its time and the person responsible.",
       details: ["Pending", "Ongoing", "Cleared"],
-      image: "/images/response-system/step-07-incident-status.png",
+      image: "/images/response-system/step-07-incident-status.webp",
       alt: "Incident interface showing the Pending, Ongoing, and Cleared status progression.",
     },
     {
@@ -134,7 +134,7 @@ export const responseSystem = {
       description:
         "After an incident is cleared, its report, evidence, verification notes, assignments, status history, and response records remain organized for reporting and evaluation.",
       details: ["Response timeline", "Supporting records", "Reporting history"],
-      image: "/images/response-system/step-08-incident-records.png",
+      image: "/images/response-system/step-08-incident-records.webp",
       alt: "Incident history view organizing completed reports, response timelines, and supporting records.",
     },
   ],

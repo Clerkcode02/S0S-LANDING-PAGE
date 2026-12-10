@@ -2,7 +2,7 @@
 
 Marketing landing page for **SOS: COMMUNITY APP**, a community safety and emergency
 reporting platform. Next.js (App Router) + TypeScript + Tailwind CSS, static-first,
-no backend.
+with a server endpoint for Book Demo email delivery.
 
 Project rules live in [`CLAUDE.md`](./CLAUDE.md) and `.claude/skills/*/SKILL.md` — read
 those before changing anything. This file is just the run book.
@@ -34,6 +34,37 @@ npm run build
 npm run start   # serves the production build on :3000
 ```
 
+## Book Demo email delivery
+
+The Book Demo form posts to `/api/book-demo`, which sends all submitted fields
+through Gmail SMTP using Nodemailer. The requester's email is the reply-to address.
+No custom domain or Resend account is needed.
+
+In `.env.local`, configure:
+
+```env
+GMAIL_USER=your-account@gmail.com
+GMAIL_APP_PASSWORD=your-google-app-password
+DEMO_EMAIL_TO=admin@hyperion.com
+```
+
+Enable 2-Step Verification for the sending Google account, then generate an
+[app password](https://support.google.com/mail/answer/185833). Use that app password,
+not your regular Google password. Emails are sent from `GMAIL_USER`; change
+`DEMO_EMAIL_TO` to choose who receives them (defaults to `admin@hyperion.com`).
+`RESEND_API_KEY` and `DEMO_EMAIL_FROM` are no longer used and can be removed.
+
+Set the same variables in your hosting environment, then restart or redeploy.
+Keep the credentials server-only. Without the sender credentials, the form reports
+a sending error and keeps the entered details for retry. Your host must allow
+outbound SMTP connections to `smtp.gmail.com` on port 465.
+
+Run endpoint checks without sending real email:
+
+```bash
+node --experimental-strip-types --test scripts/test-book-demo.mjs
+```
+
 ## Screenshots & brand images
 
 Drop files, then run one command — see [`SCREENSHOTS-GUIDE.md`](./SCREENSHOTS-GUIDE.md)
@@ -63,11 +94,16 @@ Procedure and budget: `performance-audit` skill. Results log: `docs/performance-
 
 ## Deploy
 
+### Production server
+
+See [`docs/server-deployment.md`](./docs/server-deployment.md) for the
+`sos.hyperion.com.ph` server, DNS, HTTPS, and Git update procedure.
+
 ### Vercel
 1. Push the repo to GitHub/GitLab/Bitbucket.
 2. Import the repo in Vercel — framework preset "Next.js" is auto-detected.
 3. Set `NEXT_PUBLIC_SITE_URL` to the production URL in Vercel project env vars.
-4. Deploy. No other config needed (no database, no server runtime beyond Next.js itself).
+4. Set `GMAIL_USER`, `GMAIL_APP_PASSWORD`, and `DEMO_EMAIL_TO` as described above, then deploy.
 
 ### Generic Node host
 ```bash

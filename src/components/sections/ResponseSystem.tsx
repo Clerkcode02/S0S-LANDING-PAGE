@@ -43,7 +43,7 @@ export function ResponseSystem() {
   );
 }
 
-const RESPONSE_SYSTEM_BACKGROUND = "/images/response-system/response-system.png";
+const RESPONSE_SYSTEM_BACKGROUND = "/images/response-system/response-system.webp";
 
 function hasPublicAsset(asset: string) {
   return existsSync(join(process.cwd(), "public", asset.replace(/^\/+/, "")));

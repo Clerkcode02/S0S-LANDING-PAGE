@@ -49,16 +49,10 @@ export const faq: FaqItem[] = [
     status: "verified",
   },
   {
-    id: "where-available",
-    question: "Where is the app available?",
-    answer: site.availability.text,
-    status: "draft",
-  },
-  {
     id: "need-account",
     question: "Do I need to create an account to use the app?",
     answer:
-      "Registration steps are a general guide at this stage and will be updated to match the final app — see the How to Register section below.",
-    status: "draft",
+      "Yes. Create an account and sign in to submit incident reports and track their status. See the How to Register section for a guide to getting started.",
+    status: "verified",
   },
 ];

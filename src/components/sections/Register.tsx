@@ -2,9 +2,9 @@ import { registration, enabledRegistrationSteps } from "@/content/registration";
 import { byId } from "@/config/screenshots";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { DraftBadge } from "@/components/ui/DraftBadge";
 import { Reveal } from "@/components/motion/Reveal";
 import { PhoneFrame } from "@/components/device/PhoneFrame";
+import { RegisterMobile } from "@/components/sections/RegisterMobile";
 
 /**
  * How to Register — light. Draft-marked step guide (see
@@ -26,7 +26,6 @@ export function Register() {
             <h2 id="register-heading" className="text-[length:var(--text-h2)] text-text-dark">
               Getting Started.
             </h2>
-            {registration.status === "draft" && <DraftBadge />}
           </div>
           {registration.status === "draft" && (
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-light">
@@ -35,7 +34,8 @@ export function Register() {
           )}
         </Reveal>
 
-        <ol className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Desktop view (>= 1024px): 4-column grid */}
+        <ol className="mt-16 hidden gap-10 lg:grid lg:grid-cols-4">
           {enabledRegistrationSteps.map((step, i) => {
             const screenshot = byId(step.slot);
             return (
@@ -55,6 +55,9 @@ export function Register() {
           })}
         </ol>
       </Container>
+
+      {/* Mobile view (< 1024px): Horizontal swipe carousel */}
+      <RegisterMobile steps={enabledRegistrationSteps} />
     </section>
   );
 }

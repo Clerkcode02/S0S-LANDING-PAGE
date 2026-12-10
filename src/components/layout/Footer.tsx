@@ -9,14 +9,11 @@ const footerNav = [
   { label: "About", href: "/#about" },
   { label: "Features", href: "/#features" },
   { label: "How to Register", href: "/#register" },
+  { label: "Materials", href: "/#materials" },
   { label: "FAQs", href: "/#faq" },
   { label: "Book Demo", href: "/book-demo" },
 ];
 
-/**
- * Footer renders Contact/Privacy/Terms honestly as unavailable until configured —
- * never a dead `href="#"` link. See .claude/skills/sos-content-accuracy/SKILL.md.
- */
 export function Footer() {
   return (
     <footer className="bg-ink text-text-light">
@@ -46,7 +43,7 @@ export function Footer() {
 
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-muted-dark">
-              Contact &amp; Legal
+              Contact
             </h2>
             <ul className="mt-4 space-y-3 text-sm text-muted-dark">
               <li>
@@ -56,27 +53,7 @@ export function Footer() {
                     {site.contact.email}
                   </a>
                 ) : (
-                  <span>Unavailable — not yet configured</span>
-                )}
-              </li>
-              <li>
-                Privacy Policy:{" "}
-                {site.legal.privacyUrl ? (
-                  <a href={site.legal.privacyUrl} className="text-text-light/90 hover:text-text-light">
-                    View policy
-                  </a>
-                ) : (
-                  <span>Unavailable — not yet configured</span>
-                )}
-              </li>
-              <li>
-                Terms of Service:{" "}
-                {site.legal.termsUrl ? (
-                  <a href={site.legal.termsUrl} className="text-text-light/90 hover:text-text-light">
-                    View terms
-                  </a>
-                ) : (
-                  <span>Unavailable — not yet configured</span>
+                  <span>admin@hyperion.com</span>
                 )}
               </li>
             </ul>
@@ -87,9 +64,17 @@ export function Footer() {
           {site.disclaimer.full}
         </p>
 
-        <p className="mt-6 text-xs text-muted-dark">
-          © {COPYRIGHT_YEAR} {site.name}. All rights reserved.
-        </p>
+        <div className="mt-6 flex flex-col gap-4 text-xs text-muted-dark sm:flex-row sm:items-center sm:justify-between">
+          <p>© {COPYRIGHT_YEAR} {site.name}. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-3">
+            <Link href={site.legal.privacyUrl} className="rounded-sm py-2 hover:text-text-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              Privacy Policy
+            </Link>
+            <Link href={site.legal.termsUrl} className="rounded-sm py-2 hover:text-text-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              Terms of Service
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

@@ -13,6 +13,8 @@ export function useSosSimulation() {
   const holdActiveRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const audioBufferRef = useRef<Promise<AudioBuffer | null> | null>(null);
+  const audioSourceRef = useRef<AudioBufferSourceNode | null>(null);
 
   const clearHoldTimers = useCallback(() => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -24,7 +26,17 @@ export function useSosSimulation() {
       const AudioContextClass = window.AudioContext;
       const context = audioContextRef.current ?? new AudioContextClass();
       audioContextRef.current = context;
-      void context.resume();
+      void context.resume().catch(() => {});
+      audioBufferRef.current ??= fetch("/audio/new-report-sfx.mp3")
+        .then((response) => {
+          if (!response.ok) throw new Error("Unable to load alert sound");
+          return response.arrayBuffer();
+        })
+        .then((data) => context.decodeAudioData(data))
+        .catch(() => {
+          if (audioContextRef.current === context) audioBufferRef.current = null;
+          return null;
+        });
     } catch {
       // Audio is an enhancement; simulation remains fully functional without it.
     }
@@ -34,26 +46,20 @@ export function useSosSimulation() {
     const context = audioContextRef.current;
     if (!context) return;
 
-    void context.resume().then(() => {
-      const start = context.currentTime + 0.02;
-      const notes = [880, 660, 880];
+    void context.resume().then(async () => {
+      const buffer = await audioBufferRef.current;
+      if (!buffer || context.state === "closed" || audioContextRef.current !== context) return;
 
-      notes.forEach((frequency, index) => {
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        const noteStart = start + index * 0.16;
-        const noteEnd = noteStart + 0.12;
-
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, noteStart);
-        gain.gain.setValueAtTime(0.0001, noteStart);
-        gain.gain.exponentialRampToValueAtTime(0.18, noteStart + 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(noteStart);
-        oscillator.stop(noteEnd + 0.02);
-      });
+      audioSourceRef.current?.stop();
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      audioSourceRef.current = source;
+      source.onended = () => {
+        source.disconnect();
+        if (audioSourceRef.current === source) audioSourceRef.current = null;
+      };
+      source.start();
     }).catch(() => {
       // Browser autoplay policy might reject; visual indicators suffice.
     });
@@ -110,7 +116,14 @@ export function useSosSimulation() {
       holdActiveRef.current = false;
       clearHoldTimers();
       const context = audioContextRef.current;
-      if (context) void context.close();
+      audioContextRef.current = null;
+      audioBufferRef.current = null;
+      audioSourceRef.current = null;
+      if (context && context.state !== "closed") {
+        void context.close().catch(() => {
+          // Cleanup can race with browser shutdown or development refreshes.
+        });
+      }
     };
   }, [clearHoldTimers]);
 

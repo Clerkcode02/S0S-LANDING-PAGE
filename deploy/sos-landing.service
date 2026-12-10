@@ -1,0 +1,21 @@
+[Unit]
+Description=SOS community landing page
+After=network.target
+
+[Service]
+Type=simple
+User=sos
+Group=sos
+WorkingDirectory=/srv/sos-landing/current
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

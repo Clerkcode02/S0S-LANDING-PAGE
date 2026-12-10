@@ -69,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${interTight.variable} ${inter.variable} no-js h-full antialiased`}
       suppressHydrationWarning
     >

@@ -9,6 +9,7 @@ import { Register } from "@/components/sections/Register";
 import { Tracking } from "@/components/sections/Tracking";
 import { Coordination } from "@/components/sections/Coordination";
 import { SustainableDevelopmentGoals } from "@/components/sections/SustainableDevelopmentGoals";
+import { Materials } from "@/components/sections/Materials";
 import { Faq } from "@/components/sections/Faq";
 import { FinalCta } from "@/components/sections/FinalCta";
 
@@ -28,6 +29,7 @@ export default function Home() {
       <Tracking />
       <Coordination />
       <SustainableDevelopmentGoals />
+      <Materials />
       <Faq />
       <FinalCta />
     </>

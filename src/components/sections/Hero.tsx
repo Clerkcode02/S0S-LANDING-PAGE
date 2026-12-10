@@ -3,7 +3,6 @@ import { hero, howItWorks } from "@/content/sections";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button } from "@/components/ui/Button";
-import { TiltOnHover } from "@/components/motion/TiltOnHover";
 import { HeroWorkflowCycle } from "@/components/motion/HeroWorkflowCycle";
 import { HeroScrollMotion } from "@/components/motion/HeroScrollMotion";
 import { HeroSystemShowcase } from "@/components/sections/HeroSystemShowcase";
@@ -19,6 +18,13 @@ export function Hero() {
       aria-label="Introduction"
       className="hero-section relative overflow-x-clip bg-ink pt-[clamp(3rem,8vw,6rem)] pb-[clamp(5rem,10vw,10rem)] text-text-light"
     >
+      {/* The CSS backdrop is the measured LCP; discover it before CSS parses. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/images/response-system/response-background.webp"
+        fetchPriority="high"
+      />
       <div aria-hidden="true" className="hero-response-background" />
       <div
         aria-hidden="true"
@@ -78,10 +84,8 @@ export function Hero() {
           </p>
         </div>
 
-        <div data-hero-visual className="lg:col-span-5 will-change-transform">
-          <TiltOnHover>
-            <HeroSystemShowcase />
-          </TiltOnHover>
+        <div data-hero-visual className="lg:col-span-5">
+          <HeroSystemShowcase />
         </div>
       </Container>
       </HeroScrollMotion>

@@ -4,10 +4,64 @@ import { useEffect, useRef, useState } from "react";
 import { howItWorks } from "@/content/sections";
 import { byId } from "@/config/screenshots";
 import { DeviceFrame } from "@/components/device/DeviceFrame";
-import { Container } from "@/components/ui/Container";
-import { Reveal } from "@/components/motion/Reveal";
+import { MobileStepCarousel } from "@/components/ui/MobileStepCarousel";
 import { loadGsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/preferences";
+
+function StepOneMobileCard({
+  stage,
+  active,
+  total,
+}: {
+  stage: (typeof howItWorks.stages)[number];
+  active: boolean;
+  total: number;
+}) {
+  const screenshot = byId(stage.slot);
+
+  return (
+    <article
+      className={`flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-ink-raised p-5 sm:p-6 transition-all duration-300 ${
+        active
+          ? "border-accent/40 shadow-[0_12px_36px_-10px_rgba(217,54,66,0.2)]"
+          : "border-white/10 opacity-75"
+      }`}
+    >
+      <div>
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          Step {stage.step} / {total}
+        </span>
+        <h3 className="mt-2 text-xl font-bold text-text-light leading-snug">
+          {stage.title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-dark">
+          {stage.description}
+        </p>
+      </div>
+
+      <div className="mt-6 flex flex-1 flex-col items-center justify-center">
+        <div
+          className={
+            screenshot.device === "web"
+              ? "w-full max-w-[320px]"
+              : "w-full max-w-[210px]"
+          }
+        >
+          <DeviceFrame
+            screenshot={screenshot}
+            slot={stage.slot}
+            sizes={screenshot.device === "web" ? "320px" : "210px"}
+          />
+        </div>
+        {screenshot.device === "web" && (
+          <p className="mt-2 text-xs text-muted-dark text-center">
+            Operations center web view
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
 
 /**
  * Natural page scroll drives this sticky perspective rail sideways through
@@ -92,48 +146,20 @@ export function StepOneShowcase() {
       aria-label="How SOS works"
       className="bg-ink text-text-light"
     >
-      {/* Mobile / tablet: stacked steps, own phone each (no pinning on small screens) */}
-      <div className="py-[clamp(4rem,8vw,7rem)] lg:hidden">
-        <Container>
-          <ol className="flex flex-col gap-16">
-            {stages.map((stage) => {
-              const screenshot = byId(stage.slot);
-              return (
-                <li key={stage.id}>
-                  <Reveal>
-                    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                      Step {stage.step} / {stages.length}
-                    </span>
-                    <h3 className="mt-2 text-[length:var(--text-h3)] text-text-light">
-                      {stage.title}
-                    </h3>
-                    <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-dark">
-                      {stage.description}
-                    </p>
-                    <div
-                      className={
-                        screenshot.device === "web"
-                          ? "mt-6 max-w-[340px]"
-                          : "mt-6 max-w-[240px]"
-                      }
-                    >
-                      <DeviceFrame
-                        screenshot={screenshot}
-                        slot={stage.slot}
-                        sizes={screenshot.device === "web" ? "320px" : "220px"}
-                      />
-                      {screenshot.device === "web" && (
-                        <p className="mt-2 text-xs text-muted-dark">
-                          Operations center web view
-                        </p>
-                      )}
-                    </div>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
-        </Container>
+      {/* Mobile / tablet: swipe carousel */}
+      <div className="py-[clamp(3.5rem,7vw,6rem)] lg:hidden">
+        <MobileStepCarousel
+          items={stages}
+          label="How SOS works steps"
+          getItemKicker={(stage) => stage.title}
+          renderItem={(stage, _index, active) => (
+            <StepOneMobileCard
+              stage={stage}
+              active={active}
+              total={stages.length}
+            />
+          )}
+        />
       </div>
 
       {/* Desktop: scroll-driven 3D perspective gallery moving sideways */}

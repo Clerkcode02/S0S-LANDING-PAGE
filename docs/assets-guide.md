@@ -55,3 +55,19 @@ See `Slot` type in `src/config/screenshots.ts` — one of: `hero-primary`,
 
 Add one row per batch. Never delete prior rows — this is an audit trail of what was
 reviewed and when.
+
+### Marketing image delivery
+
+Run `npm run optimize:images` after replacing artwork in `public/images/` or
+`public/brand/`. It preserves source files and writes WebP siblings with quality
+86, a maximum width of 2048px, original aspect ratios, and no enlargement.
+Remove the PNG/JPEG originals from `public/` once their WebP replacements are
+verified; keep any editing sources outside `public/`. Components and CSS reference
+the WebP siblings; screenshots keep their existing
+WebP/AVIF workflow. Keep the SVG viewports used to crop the header logo intact.
+
+Next Image negotiates AVIF/WebP and caches variants for at least one day. Direct
+WebP responses under `/images/` and `/brand/` have a one-day browser cache with
+seven-day stale-while-revalidate. When replacing an asset that must update
+immediately, use a new filename and update its references (or purge the image
+optimizer/CDN caches); these fixed URLs deliberately do not use `immutable`.

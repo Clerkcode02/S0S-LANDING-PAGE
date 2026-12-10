@@ -17,6 +17,7 @@ section and what is still draft. Full accuracy rules: that skill — not duplica
 | Incident Tracking | `src/content/sections.ts` | Status vocabulary: Pending, Ongoing, Cleared (confirmed from app UI) | Labeled "Illustration" — not live data |
 | Responder Coordination | `src/content/sections.ts` | Operations center → review → assignment → on-site flow | — |
 | Sustainable Development Goals | `src/content/sdgs.ts` | Product-owner-supplied alignment with SDGs 3, 5, 9, 10, 11, 13, 16, and 17; descriptions use only verified reporting, review, coordination, vulnerable-sector, weather, status, and record-keeping capabilities | — |
+| Materials | `src/content/materials.ts` | Official video tutorials (SOS: Community App, Lost and Found Feature, How to Pre-Register and Register) playable directly via embedded YouTube nocookie player | — |
 | FAQ | `src/content/faq.ts` | 5 of 7 answers from verified facts + disclaimer | "Where is the app available?" renders `site.availability` draft text; "Do I need an account?" points to the draft register guide |
 | Final CTA | `src/content/sections.ts` | Verbatim headline/support copy, disclaimer (short) | CTA is informational ("Discover SOS" → `#features`), not a download action |
 | Footer | `src/content/site.ts` | Nav links, full disclaimer | Contact / Privacy / Terms render as "Unavailable" until `site.contact` / `site.legal` are filled in |

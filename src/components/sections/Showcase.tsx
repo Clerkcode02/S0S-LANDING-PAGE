@@ -5,6 +5,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/motion/Reveal";
 import { ShowcaseDepth } from "@/components/motion/ShowcaseDepth";
 import { PhoneFrame } from "@/components/device/PhoneFrame";
+import { ShowcaseMobile } from "@/components/sections/ShowcaseMobile";
 
 // Static depth offsets for the desktop floating arrangement — at most 4 composited
 // phones in view per .claude/skills/performance-audit/SKILL.md ("Rendering cost").
@@ -55,21 +56,10 @@ export function Showcase() {
             </Reveal>
           ))}
         </ShowcaseDepth>
-
-        {/* Mobile / tablet: native horizontal scroll-snap gallery */}
-        <div
-          role="region"
-          aria-label="SOS: COMMUNITY APP screenshot gallery"
-          tabIndex={0}
-          className="snap-gallery mt-16 flex gap-5 px-1 lg:hidden"
-        >
-          {items.map((shot) => (
-            <div key={shot.id} className="w-[220px] shrink-0 first:ml-4 last:mr-4">
-              <PhoneFrame screenshot={shot} slot={shot.slots[0]} sizes="200px" />
-            </div>
-          ))}
-        </div>
       </Container>
+
+      {/* Mobile / tablet: touch swipe, mouse drag, and navigation controls. */}
+      <ShowcaseMobile items={items} />
     </section>
   );
 }

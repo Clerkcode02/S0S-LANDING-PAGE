@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 import { POST } from "../src/app/api/book-demo/route.ts";
 
 const originalCreateTransport = nodemailer.createTransport;
-const keys = ["GMAIL_USER", "GMAIL_APP_PASSWORD", "DEMO_EMAIL_TO"];
+const keys = ["GMAIL_USER", "GMAIL_APP_PASSWORD", "DEMO_EMAIL_TO", "NEXT_PUBLIC_SITE_URL"];
 const originals = keys.map((key) => [key, process.env[key]]);
 after(() => {
   nodemailer.createTransport = originalCreateTransport;
@@ -28,6 +28,24 @@ const request = (body, origin = "https://example.com") => new Request("https://e
   method: "POST",
   headers: { "Content-Type": "application/json", Origin: origin },
   body: typeof body === "string" ? body : JSON.stringify(body),
+});
+
+test("accepts the configured public origin behind a reverse proxy", async () => {
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  process.env.NEXT_PUBLIC_SITE_URL = "https://sos.hyperion.com.ph";
+  try {
+    for (const [origin, status] of [["https://sos.hyperion.com.ph", 400], ["https://other.example", 403]]) {
+      const response = await POST(new Request("http://localhost:3000/api/book-demo", {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: "{}",
+      }));
+      assert.equal(response.status, status);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  }
 });
 
 test("rejects invalid submissions without contacting the email provider", async () => {

@@ -6,7 +6,11 @@ const deliveryError = "Unable to send your demo request. Please try again later.
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  // A reverse proxy can give Next an internal request URL. Also accept the
+  // configured public origin so browser submissions work behind HTTPS/Nginx.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const publicOrigin = siteUrl ? new URL(siteUrl).origin : undefined;
+  if (origin && origin !== new URL(request.url).origin && origin !== publicOrigin) {
     return Response.json({ error: "Invalid request origin." }, { status: 403 });
   }
 

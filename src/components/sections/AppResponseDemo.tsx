@@ -107,6 +107,7 @@ function DemoIncidentMapOverlay({ targetRef, showRoute }: { targetRef: RefObject
 export function AppResponseDemo() {
   const desktopMapImageRef = useRef<HTMLImageElement>(null);
   const mobileMapImageRef = useRef<HTMLImageElement>(null);
+  const mobileDialogRef = useRef<HTMLDialogElement>(null);
   const mobileScreen = byId("hero-primary");
   const {
     phase,
@@ -137,15 +138,30 @@ export function AppResponseDemo() {
     setDismissedReceived(false);
   }, [dismissReport]);
 
-  // Close modal when pressing the Escape key
+  // A native modal stays above page layers and keeps focus inside the result.
+  // Only lock the page while the mobile dialog is actually visible.
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isMobileModalOpen) {
-        setDismissedReceived(true);
+    const dialog = mobileDialogRef.current;
+    if (!dialog || !isMobileModalOpen) return;
+
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    const previousOverflow = document.body.style.overflow;
+    const syncDialog = () => {
+      if (mobile.matches) {
+        if (!dialog.open) dialog.showModal();
+        document.body.style.overflow = "hidden";
+      } else {
+        dialog.close();
+        document.body.style.overflow = previousOverflow;
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    syncDialog();
+    mobile.addEventListener("change", syncDialog);
+    return () => {
+      mobile.removeEventListener("change", syncDialog);
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isMobileModalOpen]);
 
   return (
@@ -192,7 +208,7 @@ export function AppResponseDemo() {
               <span>Citizen Mobile App</span>
             </div>
 
-            <div className="w-[min(78vw,19.5rem)]">
+            <div className="demo-phone-interaction w-[min(78vw,19.5rem)]">
               <PhoneFrame
                 screenshot={mobileScreen}
                 slot="hero-primary"
@@ -290,7 +306,7 @@ export function AppResponseDemo() {
           {/* RIGHT: Response System */}
           <div className="flex flex-col lg:col-span-7 xl:col-span-8">
             {/* Operations Console Window Header */}
-            <div className="flex items-center justify-between rounded-t-[calc(var(--radius-card)+0.4rem)] border border-b-0 border-white/15 bg-ink-raised px-4 py-3 text-xs">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between rounded-t-[calc(var(--radius-card)+0.4rem)] border border-b-0 border-white/15 bg-ink-raised px-4 py-3 text-xs">
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="size-2.5 rounded-full bg-ink-line" />
@@ -422,7 +438,7 @@ export function AppResponseDemo() {
             </div>
 
             {/* Helper summary beneath CAD */}
-            <div className="mt-3 flex items-center justify-between text-xs text-muted-dark">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-dark">
               <span>Incident review, verification, responder assignment, and real-time CAD status tracking</span>
               {phase === "received" && (
                 <div className="flex items-center gap-3">
@@ -449,19 +465,24 @@ export function AppResponseDemo() {
 
       {/* Mobile Emergency Result Modal — appears directly in viewport on mobile without scrolling */}
       {isMobileModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={mobileDialogRef}
           aria-labelledby="mobile-demo-result-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-md lg:hidden"
-          onClick={handleCloseMobileModal}
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[390px] overflow-y-auto overscroll-contain rounded-2xl border border-white/20 bg-ink-raised p-0 text-text-light shadow-[0_25px_60px_rgba(0,0,0,0.9)] backdrop:bg-ink/80 backdrop:backdrop-blur-md lg:hidden"
+          onCancel={(event) => {
+            event.preventDefault();
+            handleCloseMobileModal();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) handleCloseMobileModal();
+          }}
         >
           <div
-            className="relative flex flex-col w-full max-w-[390px] max-h-[90vh] overflow-y-auto rounded-2xl border border-white/20 bg-ink-raised shadow-[0_25px_60px_rgba(0,0,0,0.9),0_0_40px_rgba(217,54,66,0.25)] text-text-light"
+            className="relative flex w-full min-w-0 flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 bg-ink/75">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4 py-2 bg-ink/75">
               <div className="flex items-center gap-2">
                 <span className="relative flex size-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-80" />
@@ -474,7 +495,7 @@ export function AppResponseDemo() {
               <button
                 type="button"
                 onClick={handleCloseMobileModal}
-                className="flex size-7 items-center justify-center rounded-full text-muted-dark hover:bg-white/10 hover:text-text-light transition-colors"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-dark hover:bg-white/10 hover:text-text-light transition-colors"
                 aria-label="Close modal"
               >
                 <X size={16} strokeWidth={2.2} />
@@ -482,13 +503,14 @@ export function AppResponseDemo() {
             </div>
 
             {/* Map Preview with Pin Marker */}
-            <div className="relative h-28 w-full overflow-hidden bg-ink shrink-0">
+            <div className="relative aspect-[1642/958] w-full overflow-hidden bg-ink shrink-0">
               <Image
                 ref={mobileMapImageRef}
                 src={RESPONSE_SYSTEM_IMAGE}
                 alt="SOS Response System incident map"
                 width={1642}
                 height={958}
+                sizes="(max-width: 422px) calc(100vw - 2rem), 390px"
                 className="h-full w-full object-cover opacity-80"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-raised via-transparent to-black/30" />
@@ -529,7 +551,7 @@ export function AppResponseDemo() {
 
               {/* Interactive Processing Status Banner */}
               <div className="rounded-xl border border-white/10 bg-ink/80 p-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       aria-hidden="true"
@@ -554,7 +576,7 @@ export function AppResponseDemo() {
                     <button
                       type="button"
                       onClick={processReport}
-                      className="shrink-0 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white shadow transition-transform hover:bg-accent-strong active:scale-95"
+                      className="min-h-11 w-full rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white shadow transition-transform hover:bg-accent-strong active:scale-95"
                     >
                       Process &amp; Assign
                     </button>
@@ -565,7 +587,7 @@ export function AppResponseDemo() {
                     </span>
                   )}
                   {processingStatus === "dispatched" && (
-                    <span className="shrink-0 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[0.72rem] font-semibold text-emerald-400 ring-1 ring-emerald-500/30">
+                    <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[0.72rem] font-semibold text-emerald-400 ring-1 ring-emerald-500/30">
                       Unit #104 Dispatched
                     </span>
                   )}
@@ -582,21 +604,21 @@ export function AppResponseDemo() {
                 <button
                   type="button"
                   onClick={handleResetDemo}
-                  className="text-xs text-accent underline underline-offset-2 hover:text-accent-strong font-medium"
+                  className="min-h-11 text-xs text-accent underline underline-offset-2 hover:text-accent-strong font-medium"
                 >
                   Reset Demo
                 </button>
                 <button
                   type="button"
                   onClick={handleCloseMobileModal}
-                  className="rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-medium text-text-light transition-colors hover:bg-white/15"
+                  className="min-h-11 rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-text-light transition-colors hover:bg-white/15"
                 >
                   Close
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

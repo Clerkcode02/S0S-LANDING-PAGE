@@ -1443,6 +1443,14 @@ section[id] {
   display: none;
 }
 
+/* Response workflow uses native touch scrolling; allow horizontal swipes while
+ * preserving page scrolling and pinch zoom without changing other carousels. */
+@media (width < 1024px) {
+  #response-system .mobile-swipe-track {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-swipe-track {
     scroll-behavior: auto;

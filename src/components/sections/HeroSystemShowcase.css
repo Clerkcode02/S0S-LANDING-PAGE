@@ -27,6 +27,29 @@
   }
 }
 
+/* Touch screens cannot trigger the hover movement. Keep both hero layers in
+ * motion automatically on mobile, with the phone float on its own wrapper so
+ * the chassis tilt and SOS hold interaction keep their existing transforms. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .hero-system-stage .hero-system-response {
+    animation: hero-system-mobile-map-float 6s ease-in-out infinite;
+  }
+
+  .hero-system-stage .hero-system-phone-float {
+    animation: hero-system-mobile-phone-float 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-system-mobile-map-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -6px, 0) scale(1.015); }
+}
+
+@keyframes hero-system-mobile-phone-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+
 /* Realistic 3D smartphone chassis styling scoped to the hero phone only */
 .hero-system-mobile .hero-real-phone {
   transform: perspective(760px) rotateY(22deg) rotateX(6deg);

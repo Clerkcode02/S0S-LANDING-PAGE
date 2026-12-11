@@ -62,7 +62,8 @@ export function Nav() {
     <header className="sticky top-0 z-50 h-[var(--nav-h)] border-b border-white/10 bg-ink/80 backdrop-blur-md">
       <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-[clamp(1.25rem,4vw,4rem)]">
         <Link
-          href="/"
+          href="/#top"
+          onClick={(e) => handleNavClick(e, "/#top", true)}
           aria-label="Hyperion Core OPC — Home"
           className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >

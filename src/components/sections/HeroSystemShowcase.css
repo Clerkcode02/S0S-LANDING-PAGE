@@ -50,6 +50,14 @@
   50% { transform: translate3d(0, -14px, 0); }
 }
 
+/* One animation owner at a time. Desktop hover and shared phone frames are
+ * untouched; the mobile controller restores CSS when it stops or unmounts. */
+.hero-system-stage[data-mobile-motion] .hero-system-response,
+.hero-system-stage[data-mobile-motion] .hero-system-phone-float {
+  animation: none;
+  transition: none;
+}
+
 /* Realistic 3D smartphone chassis styling scoped to the hero phone only */
 .hero-system-mobile .hero-real-phone {
   transform: perspective(760px) rotateY(22deg) rotateX(6deg);

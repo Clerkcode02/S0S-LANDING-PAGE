@@ -8,6 +8,7 @@ import { ArrowDownRight, BellRing, Clock3, MapPin, X } from "lucide-react";
 import { byId } from "@/config/screenshots";
 import { PhoneFrame } from "@/components/device/PhoneFrame";
 import { sosSimulation } from "@/content/sosSimulation";
+import { loadGsap } from "@/lib/motion/gsap";
 import "./HeroSystemShowcase.css";
 
 const RESPONSE_SYSTEM_IMAGE = "/images/response-system/response-system.webp";
@@ -74,12 +75,78 @@ function jumpToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) 
  * focusable link to the section that explains it in detail.
  */
 export function HeroSystemShowcase() {
+  const stageRef = useRef<HTMLDivElement>(null);
   const mobileScreen = byId("hero-primary");
   const [phase, setPhase] = useState<SimulationPhase>("idle");
   const [countdown, setCountdown] = useState(3);
   const holdActiveRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    // Drive mobile movement in JavaScript as well as providing the CSS fallback.
+    // This avoids relying on Safari's playback of decorative CSS animations.
+    const mobileMotion = window.matchMedia(
+      "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+    );
+    let visible = false;
+    let cancelled = false;
+    let loading = false;
+    let cleanup: (() => void) | undefined;
+
+    const update = () => {
+      if (!mobileMotion.matches || !visible || document.hidden) {
+        cleanup?.();
+        cleanup = undefined;
+        return;
+      }
+      if (loading || cleanup) return;
+
+      loading = true;
+      void loadGsap().then(({ gsap }) => {
+        loading = false;
+        if (cancelled || !mobileMotion.matches || !visible || document.hidden) return;
+
+        stage.dataset.mobileMotion = "true";
+        const context = gsap.context(() => {
+          gsap.to(stage.querySelector(".hero-system-response"), {
+            y: -10, scale: 1.015, duration: 2.6,
+            repeat: -1, yoyo: true, ease: "sine.inOut",
+          });
+          gsap.to(stage.querySelector(".hero-system-phone-float"), {
+            y: -16, duration: 2,
+            repeat: -1, yoyo: true, ease: "sine.inOut",
+          });
+        }, stage);
+        cleanup = () => {
+          context.revert();
+          delete stage.dataset.mobileMotion;
+        };
+      }).catch(() => {
+        // Keep the CSS fallback if the optional animation chunk cannot load.
+        loading = false;
+      });
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(stage);
+    mobileMotion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      mobileMotion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", update);
+      cleanup?.();
+    };
+  }, []);
 
   const clearHoldTimers = () => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -185,7 +252,7 @@ export function HeroSystemShowcase() {
         : sosSimulation.instruction;
 
   return (
-    <div className="hero-system-stage preserve-3d" aria-label="Explore the SOS platform">
+    <div ref={stageRef} className="hero-system-stage preserve-3d" aria-label="Explore the SOS platform">
       <div className="hero-system-response group" data-report={phase}>
         <Link
           href="#response-system"

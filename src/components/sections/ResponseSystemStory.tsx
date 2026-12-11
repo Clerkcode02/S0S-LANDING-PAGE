@@ -46,13 +46,7 @@ function StepVisual({ step, active, onEnlarge }: { step: ResponseStep; active: b
       data-loaded={loaded ? "true" : "false"}
       data-active={active ? "true" : "false"}
     >
-      <div className="response-story-placeholder" aria-hidden={loaded}>
-        <span className="response-story-placeholder-mark">{String(step.step).padStart(2, "0")}</span>
-        <div>
-          <p>Process image placeholder</p>
-          <span>{step.image.split("/").at(-1)}</span>
-        </div>
-      </div>
+      <div className="response-story-placeholder" aria-hidden="true" />
       {step.imageAvailable ? (
         <Image
           src={step.image}
@@ -65,9 +59,9 @@ function StepVisual({ step, active, onEnlarge }: { step: ResponseStep; active: b
         />
       ) : null}
       {loaded && active ? <EnlargeImageButton step={step} onEnlarge={onEnlarge} /> : null}
-      <span className="response-story-image-label">
-        {loaded ? "Response system view" : "Illustrative placeholder"}
-      </span>
+      {loaded && (
+        <span className="response-story-image-label">Response system view</span>
+      )}
     </div>
   );
 }
@@ -123,9 +117,11 @@ function ResponseSystemMobileCard({
 
         {loaded ? <EnlargeImageButton step={step} onEnlarge={onEnlarge} /> : null}
 
-        <span className="absolute left-3 top-3 z-10 rounded-full border border-white/15 bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-dark backdrop-blur-sm">
-          {loaded ? "Response system view" : "Illustrative placeholder"}
-        </span>
+        {loaded && (
+          <span className="absolute left-3 top-3 z-10 rounded-full border border-white/15 bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-dark backdrop-blur-sm">
+            Response system view
+          </span>
+        )}
       </div>
 
       {/* Copy Content */}
